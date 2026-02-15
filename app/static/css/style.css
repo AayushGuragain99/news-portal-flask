@@ -1,23 +1,88 @@
-.hover-shadow:hover {
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
-    transform: translateY(-5px);
-    transition: all 0.3s ease;
+/* General */
+body {
+    background: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
-.bg-gradient-primary {
-    background: linear-gradient(135deg, #0d6efd, #6610f2);
-}
-.w-fit { width: fit-content; }
 
-.bg-gradient-dark {
-    background: linear-gradient(90deg, #1a1a2e, #16213e);
+/* Navbar */
+.navbar {
+    background: linear-gradient(90deg, #1e3a8a, #3b82f6) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
-.rounded-pill { border-radius: 50rem !important; }
 
-.btn-danger:hover {
-    background-color: #c82333;
-    border-color: #bd2130;
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: white !important;
 }
-.btn-warning:hover {
-    background-color: #e0a800;
-    border-color: #d39e00;
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.card-img-top {
+    transition: transform 0.5s ease;
+}
+
+.card:hover .card-img-top {
+    transform: scale(1.08);
+}
+
+.badge {
+    font-weight: 600;
+    padding: 0.5em 1em;
+    border-radius: 50px;
+}
+
+/* Article Detail */
+.article-content {
+    line-height: 1.8;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+/* Footer */
+footer {
+    background: linear-gradient(135deg, #111827, #1f2937);
+    color: #d1d5db;
+}
+
+footer a {
+    color: #93c5fd;
+    transition: color 0.3s;
+}
+
+footer a:hover {
+    color: white;
+    text-decoration: underline;
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+    border: none;
+    border-radius: 50px;
+    padding: 0.65rem 1.5rem;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(90deg, #2563eb, #1d4ed8);
+    transform: translateY(-2px);
+}
+
+/* Hover shadow class */
+.hover-lift:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
 }

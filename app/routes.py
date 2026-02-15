@@ -1,7 +1,9 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
+from flask import Blueprint, render_template, redirect, url_for, flash, request, abort, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import or_
 from datetime import datetime
+from werkzeug.utils import secure_filename
+import os
 
 from . import forms
 from .models import User, db, Article, Category
@@ -14,12 +16,26 @@ main_bp = Blueprint('main', __name__)
 # Home route — show latest 12 published articles
 # ----------------------
 @main_bp.route('/')
+@login_required  # or keep public — your choice
 def home():
-    articles = Article.query.filter_by(is_published=True) \
-                            .order_by(Article.created_at.desc()) \
-                            .limit(12).all()
-
-    return render_template('home.html', title='Latest News', articles=articles)
+    # Get one recent from each major category + extras
+    categories = Category.query.all()
+    featured = []
+    
+    for cat in categories[:8]:  # limit to 8 categories
+        art = Article.query.filter_by(category_id=cat.id, is_published=True)\
+                           .order_by(Article.created_at.desc())\
+                           .first()
+        if art:
+            featured.append(art)
+    
+    # Add more recent ones to reach 8-12
+    extra = Article.query.filter_by(is_published=True)\
+                         .order_by(Article.created_at.desc())\
+                         .limit(12 - len(featured)).all()
+    all_articles = featured + extra
+    
+    return render_template('home.html', articles=all_articles)
 
 
 # ----------------------
@@ -157,14 +173,25 @@ def article_create():
             content=form.content.data,
             category_id=form.category_id.data,
             is_published=form.is_published.data,
-            author_id=current_user.id  # Make sure your model has this
+            author_id=current_user.id
         )
+
+        # Handle image upload
+        if form.cover_image.data:
+            filename = secure_filename(form.cover_image.data.filename)
+            # Add timestamp to filename to make it unique
+            unique_filename = f"{datetime.utcnow().strftime('%Y%m%d%H%M%S')}_{filename}"
+            # Save file to upload folder
+            file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], unique_filename)
+            form.cover_image.data.save(file_path)
+            # Store relative path in database (for url_for('static', filename='...'))
+            article.cover_image = f"articles/{unique_filename}"
 
         db.session.add(article)
         db.session.commit()
 
         flash('Article created successfully!', 'success')
-        return redirect(url_for('main.home'))
+        return redirect(url_for('main.article_detail', article_id=article.id))
 
     return render_template(
         'article_create.html',
@@ -194,6 +221,22 @@ def article_edit(article_id):
         article.is_published = form.is_published.data
         article.updated_at = datetime.utcnow()
         
+        # Handle image upload (if a new image was provided)
+        if form.cover_image.data:
+            # Delete old cover image if it exists
+            if article.cover_image:
+                old_path = os.path.join(current_app.config['UPLOAD_FOLDER'], 
+                                       article.cover_image.split('/')[-1])
+                if os.path.exists(old_path):
+                    os.remove(old_path)
+            
+            # Save new image
+            filename = secure_filename(form.cover_image.data.filename)
+            unique_filename = f"{datetime.utcnow().strftime('%Y%m%d%H%M%S')}_{filename}"
+            file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], unique_filename)
+            form.cover_image.data.save(file_path)
+            article.cover_image = f"articles/{unique_filename}"
+        
         db.session.commit()
         
         flash(f'Article "{article.title}" updated successfully!', 'success')
@@ -216,6 +259,13 @@ def article_delete(article_id):
         return redirect(url_for('main.home'))
 
     article = Article.query.get_or_404(article_id)
+    
+    # Delete cover image file if it exists
+    if article.cover_image:
+        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], 
+                                article.cover_image.split('/')[-1])
+        if os.path.exists(file_path):
+            os.remove(file_path)
 
     db.session.delete(article)
     db.session.commit()

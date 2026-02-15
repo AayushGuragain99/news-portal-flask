@@ -18,11 +18,15 @@
             {% for article in articles %}
                 <div class="col">
                     <div class="card h-100 shadow border-0 hover-shadow">
-                        {% if article.image_url %}
+                        {% if article.cover_image %}
+                            <img src="{{ url_for('static', filename=article.cover_image) }}" 
+                                 class="card-img-top" alt="{{ article.title }}" 
+                                 style="height: 220px; object-fit: cover;">
+                        {% elif article.image_url %}
                             <img src="{{ article.image_url }}" class="card-img-top" alt="{{ article.title }}" style="height: 220px; object-fit: cover;">
                         {% else %}
-                            <div class="bg-gradient-primary text-white text-center py-5" style="height: 220px;">
-                                <i class="fas fa-newspaper fa-3x opacity-50"></i>
+                            <div class="bg-gradient text-white text-center py-5" style="height: 220px; background: linear-gradient(135deg, #667eea, #764ba2);">
+                                <i class="fas fa-newspaper fa-4x opacity-50"></i>
                             </div>
                         {% endif %}
                         <div class="card-body d-flex flex-column">

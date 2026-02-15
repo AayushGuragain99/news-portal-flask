@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_login import LoginManager
 from datetime import datetime
+import os
 
 db = SQLAlchemy()
 migrate = Migrate()
@@ -15,6 +16,14 @@ def create_app():
     app.config['SECRET_KEY'] = 'super-secret-key-change-this-later-12345'
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///news_portal.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    
+    # File upload configuration
+    app.config['UPLOAD_FOLDER'] = 'static/uploads/articles'
+    app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+    app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5MB max
+
+    # Ensure upload directory exists
+    os.makedirs(os.path.join(app.root_path, app.config['UPLOAD_FOLDER']), exist_ok=True)
 
     # Init extensions
     db.init_app(app)
@@ -42,3 +51,10 @@ def create_app():
         return models.User.query.get(int(user_id))
 
     return app
+
+
+# Helper function for checking allowed file extensions
+def allowed_file(filename):
+    """Check if the file has an allowed extension"""
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']

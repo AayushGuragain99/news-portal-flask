@@ -7,7 +7,7 @@
     <h1 class="mb-4">Edit Article: {{ article.title }}</h1>
 
     <div class="card shadow p-4">
-        <form method="POST" action="">
+        <form method="POST" action="" enctype="multipart/form-data">
             {{ form.hidden_tag() }}
 
             <div class="mb-3">
@@ -24,6 +24,32 @@
                 {% for error in form.category_id.errors %}
                     <small class="text-danger">{{ error }}</small>
                 {% endfor %}
+            </div>
+
+            <!-- Cover Image Field with Current Image Display -->
+            <div class="mb-3">
+                {{ form.cover_image.label(class="form-label fw-bold") }}
+                {{ form.cover_image(class="form-control") }}
+                {% if form.cover_image.errors %}
+                    {% for error in form.cover_image.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                {% endif %}
+                
+                {% if article and article.cover_image %}
+                    <div class="mt-2">
+                        <small class="text-muted">Current cover image:</small>
+                        <div>
+                            <img src="{{ url_for('static', filename=article.cover_image) }}" 
+                                 alt="Current cover" 
+                                 class="img-thumbnail mt-2" 
+                                 style="max-width: 200px; max-height: 150px;">
+                        </div>
+                        <small class="text-muted">Upload a new image to replace the current one.</small>
+                    </div>
+                {% else %}
+                    <small class="text-muted">Allowed formats: JPG, PNG, JPEG, GIF, WEBP (Max 5MB)</small>
+                {% endif %}
             </div>
 
             <div class="mb-3">

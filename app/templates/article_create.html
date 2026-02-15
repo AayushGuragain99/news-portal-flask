@@ -7,7 +7,7 @@
     <h1 class="mb-4">Add New Article</h1>
 
     <div class="card shadow p-4">
-        <form method="POST" action="">
+        <form method="POST" action="" enctype="multipart/form-data">
             {{ form.hidden_tag() }}  <!-- Important: includes CSRF token -->
 
             <div class="mb-3">
@@ -24,6 +24,18 @@
                 {% for error in form.category_id.errors %}
                     <small class="text-danger">{{ error }}</small>
                 {% endfor %}
+            </div>
+
+            <!-- Cover Image Field -->
+            <div class="mb-3">
+                {{ form.cover_image.label(class="form-label fw-bold") }}
+                {{ form.cover_image(class="form-control") }}
+                {% if form.cover_image.errors %}
+                    {% for error in form.cover_image.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                {% endif %}
+                <small class="text-muted">Allowed formats: JPG, PNG, JPEG, GIF, WEBP (Max 5MB)</small>
             </div>
 
             <div class="mb-3">

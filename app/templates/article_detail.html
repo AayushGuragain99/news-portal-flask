@@ -16,7 +16,12 @@
                 <span class="badge bg-primary fs-6">{{ article.category.name }}</span>
             </div>
 
-            {% if article.image_url %}
+            {% if article.cover_image %}
+                <img src="{{ url_for('static', filename=article.cover_image) }}" 
+                     alt="{{ article.title }}" 
+                     class="img-fluid rounded shadow-lg mb-4" 
+                     style="max-height: 500px; width: 100%; object-fit: cover;">
+            {% elif article.image_url %}
                 <img src="{{ article.image_url }}" alt="{{ article.title }}" 
                      class="img-fluid rounded mb-4 shadow" style="max-height: 500px; object-fit: cover;">
             {% endif %}
