@@ -1,0 +1,34 @@
+# Python / Flask
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+*.env
+
+# Database
+*.db
+*.sqlite3
+*.db-journal
+
+# IDE / Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+
+# Static/uploads (we'll create later)
+static/uploads/*
+
+# Migrations (if using Flask-Migrate later)
+migrations/
